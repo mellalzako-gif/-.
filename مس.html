@@ -1,0 +1,154 @@
+<!-- Save as index.html -->
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>مشروع فتية الفتح للمرافقة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="مشروع فتية الفتح للمرافقة — نرعى طلابنا تربوياً وتعليمياً وبدنياً.">
+  <style>
+    :root{
+      --accent:#00AEEF;
+      --accent2:#7B2CBF;
+      --muted:#9aa6b2;
+      --bg:#060d1b;
+      --container:1100px;
+    }
+    *{box-sizing:border-box;}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:"Cairo",sans-serif;
+      background:linear-gradient(180deg,#041028,#07122a);
+      color:#f0f8ff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      direction:rtl;
+    }
+    .wrap{max-width:var(--container);margin:0 auto;padding:20px}
+    header{
+      text-align:center;
+      padding:36px 18px;
+      background:linear-gradient(135deg,var(--accent),var(--accent2));
+      color:#fff;border-radius:12px;
+    }
+    header h1{margin:0;font-size:28px;font-weight:800;}
+    header p{margin:8px 0 0;color:#e0f6ff;font-size:15px}
+    main{max-width:1000px;margin:22px auto;display:flex;flex-direction:column;gap:22px;padding:0 12px}
+    .hero{border-radius:12px;overflow:hidden;position:relative;background:#000;text-align:center;color:#fff}
+    .hero .img{width:100%;height:360px;object-fit:cover;display:block;background:#0b1220 url('https://via.placeholder.com/1200x360?text=صورة+الواجهة') center/cover no-repeat}
+    .hero .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,0.35),rgba(0,0,0,0.35))}
+    .hero h2{font-size:30px;margin:0 0 6px}
+    .hero p{margin:0;color:#e9f6ff}
+    section h2{margin:0 0 10px 0;font-size:20px}
+    .posts{display:grid;gap:16px}
+    .post{background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.04);border-radius:10px;padding:14px;transition:transform .15s}
+    .post:hover{transform:translateY(-4px)}
+    .post h3{margin:0 0 8px}
+    .post .meta{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .post img{max-width:100%;border-radius:8px;margin-top:8px;display:block}
+    footer{text-align:center;padding:18px;color:var(--muted);font-size:13px;margin-top:20px}
+    .links{margin-top:8px}
+    .links a{color:#fff;text-decoration:none;background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;margin:0 6px;display:inline-block}
+    @media (max-width:880px){ .hero .img{height:220px} }
+  </style>
+</head>
+<body>
+  <div class="wrap" role="document">
+    <header>
+      <h1>مشروع فتية الفتح للمرافقة</h1>
+      <p>نرعى طلابنا تربوياً وتعليمياً وبدنياً — تابعوا آخر الأخبار</p>
+    </header>
+
+    <main>
+      <div class="hero" id="hero">
+        <img id="heroImage" class="img" src="https://via.placeholder.com/1200x360?text=صورة+الواجهة" alt="صورة المشروع">
+        <div class="overlay">
+          <h2>فتية الفتح</h2>
+          <p>نبني جيلاً يحمل القيم والمعرفة</p>
+        </div>
+      </div>
+
+      <section id="postsSection">
+        <h2>آخر المنشورات</h2>
+        <div id="posts" class="posts" aria-live="polite"></div>
+      </section>
+
+      <section id="aboutSection">
+        <h2>من نحن</h2>
+        <div style="background:rgba(255,255,255,0.02);padding:14px;border-radius:10px;color:#e8f8ff">
+          <p style="margin:0">مشروع فتية الفتح للمرافقة مبادرة تربوية لتعزيز القدرات العلمية والقيمية والبدنية لطلبة المرحلة الثانوية.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div>© <span id="year"></span> مشروع فتية الفتح — جميع الحقوق محفوظة</div>
+      <div class="links">
+        <a href="https://www.facebook.com/share/1ZBmRePCLe/" target="_blank" rel="noopener">صفحتنا على فيسبوك</a>
+        <a href="admin.html">دخول المسؤول (لوحة التحكم)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // ديناميكي: سنة
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // تحميل البيانات: نتحقق أولًا من localStorage (admin ينشر المنشورات هناك).
+    // إذا لم توجد بيانات محليًا، نحاول جلب posts.json (خادم).
+    async function loadData(){
+      let posts = [];
+      let hero = null;
+      try{
+        const pRaw = localStorage.getItem('fityat_posts_v2');
+        if(pRaw){
+          posts = JSON.parse(pRaw);
+        } else {
+          // محاولة تحميل ملف posts.json عند النشر على سيرفر
+          try{
+            const resp = await fetch('posts.json', {cache:'no-store'});
+            if(resp.ok){
+              const j = await resp.json();
+              if(Array.isArray(j)) posts = j;
+            }
+          }catch(e){ /* لا مشكلة إذا فشل */ }
+        }
+        hero = localStorage.getItem('fityat_hero_v1');
+      }catch(e){
+        console.error('خطأ في جلب البيانات', e);
+      }
+      render(posts, hero);
+    }
+
+    function render(posts, hero){
+      const heroImg = document.getElementById('heroImage');
+      if(hero) heroImg.src = hero;
+      const container = document.getElementById('posts');
+      container.innerHTML = '';
+      if(!posts || posts.length === 0){
+        container.innerHTML = '<div class="post"><h3>لا توجد منشورات بعد</h3><p class="meta">ستظهر المنشورات هنا فور نشرها من قبل المسؤول.</p></div>';
+        return;
+      }
+      // نعرض الأحدث أولًا
+      posts.slice().reverse().forEach(p=>{
+        const el = document.createElement('div');
+        el.className = 'post';
+        const dateStr = new Date(p.ts).toLocaleString('ar-EG');
+        el.innerHTML = `<h3>${escapeHtml(p.title)}</h3><div class="meta">${dateStr}</div><p>${escapeHtml(p.body)}</p>` + (p.img? `<img src="${p.img}" alt="">` : '');
+        container.appendChild(el);
+      });
+    }
+
+    // simple escaping
+    function escapeHtml(s){
+      if(!s) return '';
+      return s.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; });
+    }
+
+    // init
+    loadData();
+  </script>
+</body>
+</html>
